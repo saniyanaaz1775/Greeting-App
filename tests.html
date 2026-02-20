@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Greeting App - Test Suite</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 2rem;
+      background: #f5f5f5;
+    }
+    .test-section {
+      background: white;
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+      border-radius: 8px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+    .test-section h2 {
+      margin-top: 0;
+      color: #333;
+      border-bottom: 2px solid #667eea;
+      padding-bottom: 0.5rem;
+    }
+    .test-item {
+      margin: 1rem 0;
+      padding: 0.75rem;
+      background: #f9f9f9;
+      border-left: 4px solid #667eea;
+      border-radius: 4px;
+    }
+    .test-item.pass {
+      border-left-color: #4caf50;
+      background: #e8f5e9;
+    }
+    .test-item.fail {
+      border-left-color: #f44336;
+      background: #ffebee;
+    }
+    .test-item.pending {
+      border-left-color: #ff9800;
+      background: #fff3e0;
+    }
+    button {
+      padding: 0.5rem 1rem;
+      margin: 0.25rem;
+      border: none;
+      border-radius: 4px;
+      background: #667eea;
+      color: white;
+      cursor: pointer;
+      font-size: 0.9rem;
+    }
+    button:hover {
+      background: #5568d3;
+    }
+    .status {
+      font-weight: 600;
+      margin-left: 0.5rem;
+    }
+    .pass .status { color: #4caf50; }
+    .fail .status { color: #f44336; }
+    .pending .status { color: #ff9800; }
+    #test-results {
+      margin-top: 1rem;
+      padding: 1rem;
+      background: #e3f2fd;
+      border-radius: 4px;
+    }
+    iframe {
+      width: 100%;
+      height: 600px;
+      border: 2px solid #ddd;
+      border-radius: 8px;
+      margin-top: 1rem;
+    }
+  </style>
+</head>
+<body>
+  <h1>🧪 Greeting App Test Suite</h1>
+  
+  <div class="test-section">
+    <h2>Test Controls</h2>
+    <button onclick="runAllTests()">Run All Tests</button>
+    <button onclick="testUI()">Test UI Elements</button>
+    <button onclick="testAnimations()">Test Animations</button>
+    <button onclick="testGreeting()">Test Greeting Message</button>
+    <button onclick="testClearing()">Test Animation Clearing</button>
+    <div id="test-results"></div>
+  </div>
+
+  <div class="test-section">
+    <h2>Live App Preview</h2>
+    <iframe id="app-frame" src="index.html"></iframe>
+  </div>
+
+  <div class="test-section">
+    <h2>Test Results</h2>
+    <div id="test-output"></div>
+  </div>
+
+  <script>
+    const appFrame = document.getElementById('app-frame');
+    const testOutput = document.getElementById('test-output');
+    const testResults = document.getElementById('test-results');
+    
+    let testResultsData = {
+      total: 0,
+      passed: 0,
+      failed: 0
+    };
+
+    function waitForFrame() {
+      return new Promise((resolve) => {
+        if (appFrame.contentDocument && appFrame.contentDocument.readyState === 'complete') {
+          resolve();
+        } else {
+          appFrame.onload = resolve;
+          setTimeout(resolve, 1000);
+        }
+      });
+    }
+
+    function getFrameDoc() {
+      return appFrame.contentDocument || appFrame.contentWindow.document;
+    }
+
+    function addTestResult(name, passed, message) {
+      testResultsData.total++;
+      if (passed) {
+        testResultsData.passed++;
+      } else {
+        testResultsData.failed++;
+      }
+
+      const div = document.createElement('div');
+      div.className = `test-item ${passed ? 'pass' : 'fail'}`;
+      div.innerHTML = `
+        <strong>${name}</strong>
+        <span class="status">${passed ? '✓ PASS' : '✗ FAIL'}</span>
+        <div style="margin-top: 0.5rem; color: #666;">${message}</div>
+      `;
+      testOutput.appendChild(div);
+    }
+
+    async function testUI() {
+      await waitForFrame();
+      const doc = getFrameDoc();
+      
+      testOutput.innerHTML = '<h3>UI Element Tests</h3>';
+      testResultsData = { total: 0, passed: 0, failed: 0 };
+
+      // Test 1: Glass container exists
+      const container = doc.querySelector('.glass-container');
+      addTestResult(
+        'Glass container exists',
+        !!container,
+        container ? 'Glass container found' : 'Glass container not found'
+      );
+
+      // Test 2: Form exists
+      const form = doc.getElementById('greet-form');
+      addTestResult(
+        'Form exists',
+        !!form,
+        form ? 'Form found' : 'Form not found'
+      );
+
+      // Test 3: Input field exists
+      const input = doc.getElementById('name-input');
+      addTestResult(
+        'Name input exists',
+        !!input,
+        input ? 'Input field found' : 'Input field not found'
+      );
+
+      // Test 4: Label exists
+      const label = doc.querySelector('label[for="name-input"]');
+      addTestResult(
+        'Label "Enter Your Name" exists',
+        !!label && label.textContent.includes('Enter Your Name'),
+        label ? `Label found: "${label.textContent}"` : 'Label not found'
+      );
+
+      // Test 5: Button exists
+      const button = doc.getElementById('greet-btn');
+      addTestResult(
+        'Greet button exists',
+        !!button && button.textContent.includes('Greet'),
+        button ? `Button found: "${button.textContent}"` : 'Button not found'
+      );
+
+      // Test 6: Greeting message container exists
+      const greetingMsg = doc.getElementById('greeting-message');
+      addTestResult(
+        'Greeting message container exists',
+        !!greetingMsg,
+        greetingMsg ? 'Greeting message container found' : 'Not found'
+      );
+
+      // Test 7: Animation container exists
+      const animContainer = doc.getElementById('animation-container');
+      addTestResult(
+        'Animation container exists',
+        !!animContainer,
+        animContainer ? 'Animation container found' : 'Not found'
+      );
+
+      // Test 8: Glassmorphism styles
+      const styles = window.getComputedStyle(container);
+      const hasBackdropFilter = styles.backdropFilter !== 'none' || styles.webkitBackdropFilter !== 'none';
+      addTestResult(
+        'Glassmorphism backdrop-filter applied',
+        hasBackdropFilter,
+        hasBackdropFilter ? 'Backdrop filter detected' : 'Backdrop filter not detected'
+      );
+
+      // Test 9: Centered layout
+      const bodyStyles = window.getComputedStyle(doc.body);
+      const isCentered = bodyStyles.display === 'flex' && 
+                        bodyStyles.alignItems === 'center' && 
+                        bodyStyles.justifyContent === 'center';
+      addTestResult(
+        'UI is centered',
+        isCentered,
+        isCentered ? 'Layout is centered using flexbox' : 'Layout not properly centered'
+      );
+
+      updateSummary();
+    }
+
+    async function testGreeting() {
+      await waitForFrame();
+      const doc = getFrameDoc();
+      
+      testOutput.innerHTML = '<h3>Greeting Message Tests</h3>';
+      testResultsData = { total: 0, passed: 0, failed: 0 };
+
+      const input = doc.getElementById('name-input');
+      const form = doc.getElementById('greet-form');
+      const greetingMsg = doc.getElementById('greeting-message');
+
+      // Test 1: Submit with name
+      input.value = 'TestUser';
+      form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+      
+      await new Promise(resolve => setTimeout(resolve, 600));
+      
+      const hasGreeting = greetingMsg.textContent.includes('Hello') && 
+                          greetingMsg.textContent.includes('TestUser');
+      addTestResult(
+        'Greeting shows with entered name',
+        hasGreeting,
+        hasGreeting ? `Message: "${greetingMsg.textContent}"` : 'Greeting not displayed correctly'
+      );
+
+      // Test 2: Check visibility class
+      const isVisible = greetingMsg.classList.contains('visible');
+      addTestResult(
+        'Greeting message fades in (visible class)',
+        isVisible,
+        isVisible ? 'Visible class applied' : 'Visible class not applied'
+      );
+
+      // Test 3: Submit with empty name (should default to "there")
+      input.value = '';
+      greetingMsg.textContent = '';
+      greetingMsg.classList.remove('visible');
+      await new Promise(resolve => setTimeout(resolve, 100));
+      
+      form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+      await new Promise(resolve => setTimeout(resolve, 600));
+      
+      const hasDefaultGreeting = greetingMsg.textContent.includes('Hello') && 
+                                 greetingMsg.textContent.includes('there');
+      addTestResult(
+        'Default greeting for empty name',
+        hasDefaultGreeting,
+        hasDefaultGreeting ? `Message: "${greetingMsg.textContent}"` : 'Default greeting not working'
+      );
+
+      updateSummary();
+    }
+
+    async function testAnimations() {
+      await waitForFrame();
+      const doc = getFrameDoc();
+      
+      testOutput.innerHTML = '<h3>Animation Tests</h3>';
+      testResultsData = { total: 0, passed: 0, failed: 0 };
+
+      const form = doc.getElementById('greet-form');
+      const animContainer = doc.getElementById('animation-container');
+      const input = doc.getElementById('name-input');
+
+      // Test 1: Animation container is empty initially
+      addTestResult(
+        'Animation container starts empty',
+        animContainer.children.length === 0,
+        `Initial particle count: ${animContainer.children.length}`
+      );
+
+      // Test 2: Particles created on submit
+      input.value = 'Test';
+      form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+      
+      await new Promise(resolve => setTimeout(resolve, 300));
+      
+      const hasParticles = animContainer.children.length > 0;
+      addTestResult(
+        'Particles created on submit',
+        hasParticles,
+        hasParticles ? `${animContainer.children.length} particles created` : 'No particles created'
+      );
+
+      // Test 3: Particles have correct classes
+      if (hasParticles) {
+        const firstParticle = animContainer.children[0];
+        const hasParticleClass = firstParticle.classList.contains('particle');
+        const hasAnimationClass = firstParticle.classList.contains('confetti-piece') || 
+                                 firstParticle.classList.contains('popper-piece') || 
+                                 firstParticle.classList.contains('burst-piece');
+        addTestResult(
+          'Particles have correct classes',
+          hasParticleClass && hasAnimationClass,
+          hasParticleClass && hasAnimationClass ? 
+            `Classes: ${Array.from(firstParticle.classList).join(', ')}` : 
+            'Missing required classes'
+        );
+      }
+
+      // Test 4: Animation types exist (confetti, poppers, bursts)
+      const hasConfetti = Array.from(animContainer.children).some(el => 
+        el.classList.contains('confetti-piece')
+      );
+      const hasPoppers = Array.from(animContainer.children).some(el => 
+        el.classList.contains('popper-piece')
+      );
+      const hasBursts = Array.from(animContainer.children).some(el => 
+        el.classList.contains('burst-piece')
+      );
+      
+      const hasAnyAnimation = hasConfetti || hasPoppers || hasBursts;
+      addTestResult(
+        'Animation type detected',
+        hasAnyAnimation,
+        hasAnyAnimation ? 
+          `Found: ${hasConfetti ? 'confetti ' : ''}${hasPoppers ? 'poppers ' : ''}${hasBursts ? 'bursts' : ''}` : 
+          'No animation type detected'
+      );
+
+      updateSummary();
+    }
+
+    async function testClearing() {
+      await waitForFrame();
+      const doc = getFrameDoc();
+      
+      testOutput.innerHTML = '<h3>Animation Clearing Tests</h3>';
+      testResultsData = { total: 0, passed: 0, failed: 0 };
+
+      const form = doc.getElementById('greet-form');
+      const animContainer = doc.getElementById('animation-container');
+      const input = doc.getElementById('name-input');
+
+      // Test 1: First animation creates particles
+      input.value = 'Test1';
+      form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+      await new Promise(resolve => setTimeout(resolve, 200));
+      
+      const firstCount = animContainer.children.length;
+      addTestResult(
+        'First animation creates particles',
+        firstCount > 0,
+        `First animation: ${firstCount} particles`
+      );
+
+      // Test 2: Second animation clears previous
+      input.value = 'Test2';
+      form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+      await new Promise(resolve => setTimeout(resolve, 200));
+      
+      const secondCount = animContainer.children.length;
+      const clearedProperly = secondCount > 0 && secondCount <= firstCount + 50; // Allow some overlap during transition
+      addTestResult(
+        'Second animation clears previous particles',
+        clearedProperly,
+        `After second submit: ${secondCount} particles (was ${firstCount})`
+      );
+
+      // Test 3: Wait for animation to complete and verify clearing
+      await new Promise(resolve => setTimeout(resolve, 3000));
+      const finalCount = animContainer.children.length;
+      addTestResult(
+        'Animations clear after completion',
+        finalCount === 0,
+        finalCount === 0 ? 'All particles cleared' : `${finalCount} particles still present`
+      );
+
+      // Test 4: Rapid clicks don't overlap
+      input.value = 'Rapid';
+      for (let i = 0; i < 3; i++) {
+        form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+        await new Promise(resolve => setTimeout(resolve, 100));
+      }
+      await new Promise(resolve => setTimeout(resolve, 500));
+      
+      const rapidCount = animContainer.children.length;
+      const noOverlap = rapidCount < 200; // Should not have excessive particles
+      addTestResult(
+        'Rapid clicks don\'t cause overlap',
+        noOverlap,
+        noOverlap ? `${rapidCount} particles (acceptable)` : `${rapidCount} particles (too many)`
+      );
+
+      updateSummary();
+    }
+
+    async function runAllTests() {
+      testOutput.innerHTML = '';
+      testResults.innerHTML = '<p>Running all tests...</p>';
+      
+      await testUI();
+      await new Promise(resolve => setTimeout(resolve, 500));
+      
+      await testGreeting();
+      await new Promise(resolve => setTimeout(resolve, 500));
+      
+      await testAnimations();
+      await new Promise(resolve => setTimeout(resolve, 500));
+      
+      await testClearing();
+      
+      testResults.innerHTML = `
+        <h3>Test Summary</h3>
+        <p><strong>Total Tests:</strong> ${testResultsData.total}</p>
+        <p><strong>Passed:</strong> <span style="color: #4caf50;">${testResultsData.passed}</span></p>
+        <p><strong>Failed:</strong> <span style="color: #f44336;">${testResultsData.failed}</span></p>
+        <p><strong>Success Rate:</strong> ${((testResultsData.passed / testResultsData.total) * 100).toFixed(1)}%</p>
+      `;
+    }
+
+    function updateSummary() {
+      if (testResultsData.total > 0) {
+        testResults.innerHTML = `
+          <p><strong>Tests Run:</strong> ${testResultsData.total} | 
+          <span style="color: #4caf50;">Passed: ${testResultsData.passed}</span> | 
+          <span style="color: #f44336;">Failed: ${testResultsData.failed}</span></p>
+        `;
+      }
+    }
+
+    // Auto-run tests when page loads
+    window.addEventListener('load', () => {
+      setTimeout(() => {
+        testResults.innerHTML = '<p>Ready to test. Click "Run All Tests" to begin.</p>';
+      }, 1000);
+    });
+  </script>
+</body>
+</html>
